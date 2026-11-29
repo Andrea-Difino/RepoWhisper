@@ -6,13 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RepoWhisper — Studia il codice un passo alla volta</title>
   <meta name="description" content="RepoWhisper trasforma repository in percorsi di studio chiari e guidati.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wdth,wght@0,75..100,100..900;1,75..100,100..900&amp;display=swap">
   <link rel="stylesheet" href="style/main.css">
 </head>
 
 <body>
 
   <div class="page">
-    <img class="background bg-top" src="imgs/top_2.png" alt="background-1">
+    <img class="background bg-top" src="imgs/top_2.png" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
     <header>
       <div class="brand">
         <img src="imgs/RepoWhisper.png" alt="RepoWhisper logo" width="568px">
@@ -31,8 +34,8 @@
           fino all’ultimo modulo, con spiegazioni chiare, in locale sul tuo computer.</p>
         <div class="install-row">
           <code class="install">⌘ pip install RepoWhisper</code>
-          <button class="copy" data-copy="pip install RepoWhisper"><img src="imgs/copy.png" alt="copy button"
-              width="50px"></button>
+          <button class="copy" type="button" data-copy="pip install RepoWhisper" aria-label="Copia il comando di installazione"><img src="imgs/copy.png" alt=""
+              width="24" height="24"></button>
         </div>
       </section>
 
@@ -47,9 +50,7 @@
           </p>
         </div>
 
-        <!-- REPLICA DELL'INTERFACCIA (FORMATO AMPIO WIDESCREEN) -->
         <div class="rw-app-container reveal">
-          <!-- TOP APP BAR: LOGO REALE -->
           <div class="rw-app-topbar">
             <div class="rw-app-brand" title="RepoWhisper Web Studio">
               <img src="imgs/logo_sfondo_blu.png" alt="RepoWhisper" class="rw-app-logo-img">
@@ -59,12 +60,10 @@
             </div>
           </div>
 
-          <!-- DUAL DECK: CARDS AFFIANCATE (WIDE & COMPACT) -->
           <div class="rw-study-viewport">
             <div class="rw-peeking-card left" aria-hidden="true"></div>
 
             <div class="rw-dual-deck">
-              <!-- SCHEDA SINISTRA: Spiegazione Architetturale -->
               <div class="rw-card rw-card-doc">
                 <div class="rw-doc-header">
                   <span class="rw-doc-path">waveredact/models/model.py</span>
@@ -77,7 +76,6 @@
                 </div>
               </div>
 
-              <!-- SCHEDA DESTRA: Source Code Viewer -->
               <div class="rw-card rw-card-code">
                 <div class="rw-code-top">
                   <div class="rw-code-meta">
@@ -91,7 +89,7 @@
                   <div class="rw-code-row"><span class="rw-ln">1</span><span class="rw-code-line"><span class="c-kw">from</span> abc <span class="c-kw">import</span> ABC, abstractmethod</span></div>
                   <div class="rw-code-row"><span class="rw-ln">2</span><span class="rw-code-line"></span></div>
                   <div class="rw-code-row"><span class="rw-ln">3</span><span class="rw-code-line"></span></div>
-                  <div class="rw-code-row rw-row-active" id="rwRow4" title="Clicca per visualizzare il Line Whisper">
+                  <div class="rw-code-row rw-row-highlight rw-row-active" id="rwRow4" data-line="4" role="button" tabindex="0" aria-pressed="true" aria-controls="rwWhisperPopup" title="Clicca per visualizzare il Line Whisper">
                     <span class="rw-ln">4</span>
                     <span class="rw-code-line"><span class="c-kw">class</span> <span class="c-cls">Model</span>(ABC):</span>
                     <span class="rw-row-tag">1 note</span>
@@ -101,13 +99,13 @@
                   <div class="rw-code-row"><span class="rw-ln">7</span><span class="rw-code-line">    <span class="c-doc">"""</span></span></div>
                   <div class="rw-code-row"><span class="rw-ln">8</span><span class="rw-code-line"></span></div>
                   <div class="rw-code-row"><span class="rw-ln">9</span><span class="rw-code-line"></span></div>
-                  <div class="rw-code-row rw-row-highlight" id="rwRow10" title="Riga evidenziata: metodo astratto">
+                  <div class="rw-code-row rw-row-highlight" id="rwRow10" data-line="10" role="button" tabindex="0" aria-pressed="false" aria-controls="rwWhisperPopup" title="Riga evidenziata: metodo astratto">
                     <span class="rw-ln">10</span>
                     <span class="rw-code-line">    <span class="c-dec">@abstractmethod</span></span>
+                    <span class="rw-row-tag">1 note</span>
                   </div>
 
-                  <!-- LINE WHISPER CALLOUT -->
-                  <div class="rw-whisper-callout" id="rwWhisperPopup">
+                  <div class="rw-whisper-callout" id="rwWhisperPopup" aria-live="polite">
                     <div class="whisper-pop-header">
                       <span class="whisper-pop-dot"></span>
                       <span class="whisper-pop-title">LINE WHISPER &middot; Riga 4</span>
@@ -125,17 +123,16 @@
           </div>
         </div>
 
-        <!-- BADGES INFORMATIVI INFERIORI -->
         <div class="feature-pillars reveal">
           <div class="pillar-item">
-            <span class="pillar-icon">&#9889;</span>
+            <span class="pillar-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
             <div>
               <strong>Spiegazioni Grounded</strong>
               <p>Zero allucinazioni: ogni classe, funzione ed import è verificato sul codice effettivo.</p>
             </div>
           </div>
           <div class="pillar-item">
-            <span class="pillar-icon">&#127919;</span>
+            <span class="pillar-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
             <div>
               <strong>Line Whispers Contestuali</strong>
               <p>Note mirate ancorate direttamente alle righe di codice per guidare la comprensione.</p>
@@ -219,13 +216,14 @@
         </h2>
         <div class="install-row">
           <code class="install">⌘ pip install RepoWhisper</code>
-          <button class="copy" data-copy="pip install RepoWhisper"><img src="imgs/copy.png" alt="copy button"
-              width="50px"></button>
+          <button class="copy" type="button" data-copy="pip install RepoWhisper" aria-label="Copia il comando di installazione"><img src="imgs/copy.png" alt=""
+              width="24" height="24"></button>
         </div>
       </section>
     </main>
     <footer>RepoWhisper · Study code, one step at a time</footer>
-    <img class="background bg-bottom" src="imgs/bottom_3.png" alt="background-2">
+    <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+    <img class="background bg-bottom" src="imgs/bottom_3.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
     
 
   </div>
@@ -383,71 +381,133 @@
         render(1);
       } else {
         let ticking = false;
-        addEventListener('scroll', () => {
+        const schedule = () => {
           if (!ticking) {
             ticking = true;
             requestAnimationFrame(() => { ticking = false; onScroll(); });
           }
-        }, { passive: true });
-        addEventListener('resize', onScroll);
+        };
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule);
         onScroll();
       }
     })();
   </script>
 
   <script>
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.18 });
+    (function () {
+      const status = document.getElementById('sr-status');
+      const raf = (fn) => { let t = false; return () => { if (!t) { t = true; requestAnimationFrame(() => { t = false; fn(); }); } }; };
 
-    document.querySelectorAll('.reveal, .feature-label, .feature-title, .mock-card')
-      .forEach(el => revealObserver.observe(el));
-
-    document.querySelectorAll('[data-copy]').forEach(button => {
-      button.addEventListener('click', async () => {
-        const command = button.dataset.copy;
-        try {
-          await navigator.clipboard.writeText(command);
-          button.textContent = '✓ Copiato';
-        } catch {
-          button.textContent = 'Seleziona il comando';
-        }
-        setTimeout(() => button.textContent = 'Copia', 1600);
-      });
-    });
-
-    const words = [...document.querySelectorAll('.scroll-title .word')];
-    const closing = document.querySelector('#closing');
-
-    function updateScrollWords() {
-      const rect = closing.getBoundingClientRect();
-      const viewport = window.innerHeight;
-
-      const start = viewport * 0.90;
-      const end = viewport * 0.65;
-
-      let progress = (start - rect.top) / (start - end);
-
-      if ((window.innerHeight + Math.round(window.scrollY)) >= document.body.offsetHeight - 10) {
-        progress = 1;
+      /* Scroll reveal: one-shot, no stagger JS needed (delays live in CSS) */
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        revealEls.forEach(el => io.observe(el));
+      } else {
+        revealEls.forEach(el => el.classList.add('is-visible'));
       }
 
-      progress = Math.min(1, Math.max(0, progress));
-      const activeCount = Math.ceil(progress * words.length);
+      /* Copy: confirmation is an icon swap, not a text swap, and re-clicks retarget the timer */
+      const CHECK = '<svg class="copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
-      words.forEach((word, index) => {
-        word.classList.toggle('active', index < activeCount);
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            ta.remove();
+            return ok;
+          } catch { return false; }
+        }
+      }
+
+      function flash(el, ok) {
+        clearTimeout(el._t);
+        el.classList.toggle('is-copied', ok);
+        status.textContent = '';
+        requestAnimationFrame(() => {
+          status.textContent = ok ? 'Comando copiato negli appunti' : 'Copia non riuscita: seleziona il comando manualmente';
+        });
+        el._t = setTimeout(() => el.classList.remove('is-copied'), 1600);
+      }
+
+      document.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.insertAdjacentHTML('beforeend', CHECK);
+        btn.addEventListener('click', async () => {
+          const ok = await copyText(btn.dataset.copy);
+          if (!ok) {
+            const code = btn.parentElement.querySelector('.install');
+            if (code) {
+              const range = document.createRange();
+              range.selectNodeContents(code);
+              const sel = getSelection();
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+          }
+          flash(btn, ok);
+        });
       });
-    }
 
-    window.addEventListener('scroll', updateScrollWords, { passive: true });
-    window.addEventListener('resize', updateScrollWords);
-    updateScrollWords();
+      /* Provider commands: the pointer cursor promised a click, so they copy */
+      document.querySelectorAll('.qs-cmd').forEach(code => {
+        const li = code.closest('li');
+        const interactive = !(li && li.getAttribute('aria-hidden') === 'true');
+        if (interactive) {
+          code.tabIndex = 0;
+          code.setAttribute('role', 'button');
+        }
+        const run = async () => flash(code, await copyText(code.textContent.trim()));
+        code.addEventListener('click', run);
+        code.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); run(); }
+        });
+      });
+
+      /* Marquee runs only while on screen */
+      const list = document.getElementById('providers-list');
+      const noteEl = document.getElementById('qs-note');
+      if (list && noteEl && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => list.classList.toggle('is-paused', !entry.isIntersecting)).observe(noteEl);
+      }
+
+      /* Closing statement: scroll-linked words, frame-coalesced */
+      const words = [...document.querySelectorAll('.scroll-title .word')];
+      const closing = document.querySelector('#closing');
+
+      function updateScrollWords() {
+        const rect = closing.getBoundingClientRect();
+        const viewport = window.innerHeight;
+        const start = viewport * 0.90;
+        const end = viewport * 0.65;
+        let progress = (start - rect.top) / (start - end);
+        if ((window.innerHeight + Math.round(window.scrollY)) >= document.body.offsetHeight - 10) progress = 1;
+        progress = Math.min(1, Math.max(0, progress));
+        const activeCount = Math.ceil(progress * words.length);
+        words.forEach((word, index) => word.classList.toggle('active', index < activeCount));
+      }
+
+      const scheduleWords = raf(updateScrollWords);
+      addEventListener('scroll', scheduleWords, { passive: true });
+      addEventListener('resize', scheduleWords);
+      updateScrollWords();
+    })();
   </script>
   <script>
     (function () {
@@ -480,8 +540,9 @@
         sec.classList.add('rm', 'qs-on');
       } else {
         let t = false;
-        addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(() => { t = false; onScroll(); }); } }, { passive: true });
-        addEventListener('resize', onScroll);
+        const schedule = () => { if (!t) { t = true; requestAnimationFrame(() => { t = false; onScroll(); }); } };
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule);
         onScroll();
       }
     })();
@@ -489,9 +550,9 @@
 
   <script>
     (function () {
-      const row4 = document.getElementById('rwRow4');
-      const row10 = document.getElementById('rwRow10');
       const popup = document.getElementById('rwWhisperPopup');
+      const rows = [...document.querySelectorAll('.rw-code-row[data-line]')];
+      if (!popup || !rows.length) return;
 
       const notes = {
         4: {
@@ -506,34 +567,43 @@
         }
       };
 
-      function showNote(lineNum) {
-        if (!popup) return;
-        const data = notes[lineNum];
-        if (!data) return;
-        const titleEl = popup.querySelector('.whisper-pop-title');
-        const badgeEl = popup.querySelector('.whisper-pop-badge');
-        const descEl = popup.querySelector('.whisper-pop-desc');
-        if (titleEl) titleEl.textContent = data.title;
-        if (badgeEl) badgeEl.textContent = data.badge;
-        if (descEl) descEl.textContent = data.desc;
-        popup.style.display = 'block';
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+      let swap = null;
+
+      function select(row) {
+        const data = notes[row.dataset.line];
+        if (!data || row.classList.contains('rw-row-active')) return;
+
+        rows.forEach(r => {
+          const on = r === row;
+          r.classList.toggle('rw-row-active', on);
+          r.setAttribute('aria-pressed', String(on));
+        });
+
+        popup.querySelector('.whisper-pop-title').textContent = data.title;
+        popup.querySelector('.whisper-pop-badge').textContent = data.badge;
+        popup.querySelector('.whisper-pop-desc').textContent = data.desc;
+
+        // Cancel any in-flight swap so rapid clicks never stack
+        if (swap) swap.cancel();
+        swap = popup.animate(
+          reduce.matches
+            ? [{ opacity: 0 }, { opacity: 1 }]
+            : [
+                { opacity: 0, transform: 'translateY(4px)', filter: 'blur(2px)' },
+                { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' }
+              ],
+          { duration: reduce.matches ? 150 : 220, easing: EASE }
+        );
       }
 
-      if (row4) {
-        row4.addEventListener('click', () => {
-          if (row10) row10.classList.remove('rw-row-active');
-          row4.classList.add('rw-row-active');
-          showNote(4);
+      rows.forEach(row => {
+        row.addEventListener('click', () => select(row));
+        row.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(row); }
         });
-      }
-
-      if (row10) {
-        row10.addEventListener('click', () => {
-          if (row4) row4.classList.remove('rw-row-active');
-          row10.classList.add('rw-row-active');
-          showNote(10);
-        });
-      }
+      });
     })();
   </script>
 
