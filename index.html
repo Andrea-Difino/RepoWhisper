@@ -28,10 +28,9 @@
 
     <main>
       <section class="hero">
-        <h1>Studia il codice un passo alla</h1>
-        <h1 class="gradient">VOLTA</h1>
-        <p class="hero-copy">RepoWhisper trasforma qualsiasi repository in un percorso di studio: dal punto d’ingresso
-          fino all’ultimo modulo, con spiegazioni chiare, in locale sul tuo computer.</p>
+        <h1><span>Studia il codice.</span><span class="gradient">Un passo alla volta.</span></h1>
+        <p class="hero-copy">Scopri come funziona ogni repository: <strong>dall’architettura alle singole righe</strong>,
+          con spiegazioni ancorate al sorgente. Tutto in locale.</p>
         <div class="install-row">
           <code class="install">⌘ pip install RepoWhisper</code>
           <button class="copy" type="button" data-copy="pip install RepoWhisper" aria-label="Copia il comando di installazione"><img src="imgs/copy.png" alt=""
@@ -43,7 +42,7 @@
         <div class="feature-glow" aria-hidden="true"></div>
 
         <div class="feature-header">
-          <span class="feature-kicker reveal"><i class="kicker-dot"></i> L'INTERFACCIA DI STUDIO · UN PASSO ALLA VOLTA</span>
+          <span class="feature-kicker reveal"><i class="kicker-dot"></i> L'INTERFACCIA DI STUDIO</span>
           <h2 class="feature-title reveal">Spiegazione &amp; codice,<br><span class="gradient">fianco a fianco.</span></h2>
           <p class="feature-subtitle reveal">
             RepoWhisper trasforma la codebase in un percorso di studio guidato: a sinistra la <strong>spiegazione concettuale generata dall’IA</strong>, a destra il <strong>codice sorgente originale</strong> con righe evidenziate e annotazioni contestuali.
@@ -248,7 +247,7 @@
         { t: '03 / NAVIGATOR', k: 'agent', p: 'Con l’evento <code>process_file</code>, il navigator apre il file selezionato e ne analizza struttura, classi, funzioni e responsabilità all’interno del progetto.' },
         { t: '04 / REVIEWER', k: 'agent', p: 'Il reviewer verifica il risultato del navigator. In caso di esito positivo il flusso prosegue; se l’analisi non è soddisfacente, <code>fail_retry</code> richiede un nuovo tentativo.' },
         { t: '05 / CONTROL FLOW', p: 'Il dispatcher gestisce i percorsi di ritorno: <code>file_error</code> consente di proseguire quando un file non è leggibile, mentre <code>pass_next</code> avvia l’analisi del file successivo.' },
-        { t: '06 / FACTS', k: 'helper', p: 'Quando non restano file da elaborare, <code>finish_analysis</code> attiva il nodo facts. Estrae dati verificabili dal codice e compatta le note per-file nel budget di token disponibile.' },
+        { t: '06 / FACTS', k: 'helper', p: 'Quando non restano file da elaborare, <code>finish_analysis</code> attiva il nodo facts. Estrae dati verificabili dal codice e compatta le note per-file nel budget di token disponibile. Solamente nel caso in cui <b>non si riesca a compattare il codice nel budget previsto</b> viene utilizzato un agente <code>summarizer</code>' },
         { t: '07 / ARCHITECT', k: 'agent', p: 'L’architect riceve i fatti estratti, l’albero della directory e le note dei moduli. Produce un riassunto architetturale basato su evidenze concrete, non sulla struttura grezza.' },
         { t: '08 / STORYTELLER', k: 'agent', p: 'Lo storyteller consolida l’analisi architettonica e le evidenze in una documentazione coerente e leggibile della repository.' }
       ];
