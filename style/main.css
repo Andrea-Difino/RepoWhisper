@@ -203,6 +203,48 @@ header {
     font-weight: 700;
 }
 
+.logo-reveal {
+    position: relative;
+    width: 100%;
+}
+
+.logo-reveal-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: min(70vh, 42rem);
+    min-height: 22rem;
+    overflow: hidden;
+}
+
+.logo-reveal-art {
+    width: min(907px, 88vw);
+    aspect-ratio: 507 / 335;
+    background-image: url("../imgs/repowhisper-logo-reveal.webp");
+    background-repeat: no-repeat;
+    background-position: 100% center;
+    background-size: 900% 100%;
+    border-radius: 6rem 2rem 6rem 2rem;
+}
+
+
+.logo-reveal.is-scroll-linked {
+    height: 180vh;
+}
+
+.logo-reveal.is-scroll-linked .logo-reveal-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    min-height: 22rem;
+}
+
+.logo-reveal.is-scroll-linked {
+    opacity: 1;
+}
+
 .install-row {
     display: flex;
     justify-content: center;
@@ -251,9 +293,7 @@ header {
     transform: scale(.95);
 }
 
-/* ==========================================================================
-   FEATURE SECTION: REPOWHISPER WEB APP INTERFACE REPLICA (WIDE & COMPACT)
-   ========================================================================== */
+
 .feature {
     position: relative;
     width: 100%;
@@ -341,7 +381,7 @@ header {
     font-weight: 600;
 }
 
-/* --- REPOWHISPER APP CONTAINER (WIDE) --- */
+
 .rw-app-container {
     position: relative;
     z-index: 2;
@@ -961,7 +1001,7 @@ footer {
     }
 
     .hero h1 {
-        font-size: clamp(2.9rem, 7.6vw, 4.7rem);
+        font-size: clamp(3.4rem, 11vw, 4.5rem);
     }
 
     .hero-kicker {
@@ -2032,6 +2072,15 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+
+    .logo-reveal.is-scroll-linked {
+        height: auto;
+    }
+
+    .logo-reveal.is-scroll-linked .logo-reveal-stage {
+        position: relative;
+        height: min(70vh, 42rem);
+    }
 
     header,
     .hero > * {

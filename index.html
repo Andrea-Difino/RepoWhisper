@@ -38,6 +38,12 @@
         </div>
       </section>
 
+      <section class="logo-reveal" id="logo-reveal" aria-label="Rivelazione del logo RepoWhisper">
+        <div class="logo-reveal-stage">
+          <div class="logo-reveal-art" role="img" aria-label="Logo RepoWhisper che si rivela gradualmente"></div>
+        </div>
+      </section>
+
       <section class="feature" id="feature">
         <div class="feature-glow" aria-hidden="true"></div>
 
@@ -226,6 +232,42 @@
     
 
   </div>
+
+  <script>
+    (function () {
+      const section = document.getElementById('logo-reveal');
+      const art = section.querySelector('.logo-reveal-art');
+      const frameCount = 9;
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      if (reduceMotion.matches) return;
+
+      const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+      let ticking = false;
+
+      function updateFrame() {
+        const scrollable = section.offsetHeight - window.innerHeight;
+        const progress = scrollable > 0
+          ? clamp(-section.getBoundingClientRect().top / scrollable)
+          : 1;
+        const frame = Math.round(progress * (frameCount - 1));
+        art.style.backgroundPositionX = `${frame / (frameCount - 1) * 100}%`;
+      }
+
+      const scheduleUpdate = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          updateFrame();
+        });
+      };
+
+      section.classList.add('is-scroll-linked');
+      addEventListener('scroll', scheduleUpdate, { passive: true });
+      addEventListener('resize', scheduleUpdate);
+      updateFrame();
+    })();
+  </script>
 
   <script>
     (function () {
