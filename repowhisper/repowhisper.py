@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from langchain_core.language_models.chat_models import BaseChatModel
 
 from .agents.architect import Architect
-from .agents.navigator import CodeNavigator
+from .agents.navigator import CodeNavigator, StructuredOutputMethod
 from .agents.package_summarizer import PackageSummarizer
 from .agents.reviewer import LayaReviewer
 from .agents.storyteller import Storyteller
@@ -23,12 +23,12 @@ from .utils.token_budget import TokenUtilities
 
 class RepoWhisper:
     """
-    The main Facade for the Excode library.
+    The main Facade for the RepoWhisper library.
     This class orchestrates the entire process from fetching the repository
     to answering complex questions using AI agents.
 
-    It follows the Dependency Inversion Principle by accepting any language
-    model that adheres to the BaseChatModel interface.
+    It follows the Dependency Inversion Principle by accepting LangChain chat
+    models that support the configured structured-output method.
     """
 
     def __init__(
@@ -37,9 +37,10 @@ class RepoWhisper:
         llm: BaseChatModel,
         user_level: UserLevel = UserLevel.JUNIOR,
         context_budget: int = TokenUtilities.DEFAULT_CONTEXT_BUDGET,
+        structured_output_method: StructuredOutputMethod = "json_mode",
     ):
         """
-        Initializes the Excode engine.
+        Initializes the RepoWhisper engine.
 
         Args:
             source_target (str): A public GitHub HTTP(S) repository URL.
@@ -52,6 +53,9 @@ class RepoWhisper:
                 notes, directory tree) handed to the Architect and the Storyteller.
                 Lower it for small context windows or strict rate limits; the pipeline
                 compresses the notes to fit.
+            structured_output_method (StructuredOutputMethod): Provider-native
+                structured output method used by the Code Navigator. Defaults
+                to "json_mode".
         """
         self._print_ascii_art()
 
@@ -59,6 +63,7 @@ class RepoWhisper:
         self.user_level = user_level
         self.llm = llm
         self.context_budget = context_budget
+        self.structured_output_method: StructuredOutputMethod = structured_output_method
 
         self._source_manager = SourceManager(self.source_target)
         self._repo_path: str | None = None
@@ -88,10 +93,16 @@ class RepoWhisper:
             A formatted JSON string ready for a frontend UI if there is no error, else it returns None
         """
         try:
+            navigator = CodeNavigator(
+                self.llm,
+                self.user_level.value,
+                structured_output_method=self.structured_output_method,
+            )
+            navigator.validate_structured_output()
+
             print(f"Cloning repo from {self.source_target}")
             self._repo_path = self._source_manager.get_path()
 
-            navigator = CodeNavigator(self.llm, self.user_level.value)
             architect = Architect(self.llm, self.user_level.value)
             reviewer = LayaReviewer()
             storyteller = Storyteller(self.llm, self.user_level.value)

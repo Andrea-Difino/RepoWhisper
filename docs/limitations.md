@@ -9,6 +9,10 @@
   excludes `__init__.py`, test directories, virtual environments, build output,
   and source-control directories.
 - The quality of generated explanations depends on the selected LLM.
+- Structured-output method support varies by LangChain integration and model.
+  The Code Navigator defaults to `json_mode`; select a supported native method
+  such as `function_calling` or `json_schema` when needed. Compatibility should
+  be verified against the actual provider/model deployment.
 - The grounding verifier detects invented names (files, classes, functions, libraries, flags), not incorrect descriptions of behaviour.
 - Static facts (symbols, imports, entry points) are extracted from Python only.
 - The local Laya Reviewer requires an initial model download and Hugging Face cache space.

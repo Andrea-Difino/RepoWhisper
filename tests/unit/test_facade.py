@@ -13,7 +13,8 @@ from repowhisper import repowhisper as facade_module
 
 
 class FakeLLM:
-    pass
+    def with_structured_output(self, schema, **kwargs):
+        return self
 
 
 @pytest.fixture(autouse=True)
@@ -21,8 +22,16 @@ def isolate_facade_console_and_reviewer(monkeypatch):
     class DummyReviewer:
         pass
 
+    class DummyNavigator:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def validate_structured_output(self):
+            pass
+
     monkeypatch.setattr(RepoWhisper, "_print_ascii_art", lambda _self: None)
     monkeypatch.setattr(facade_module, "LayaReviewer", DummyReviewer)
+    monkeypatch.setattr(facade_module, "CodeNavigator", DummyNavigator)
 
 
 def test_facade_initializes():
@@ -33,7 +42,21 @@ def test_facade_initializes():
 
 
 def test_generate_documentation_success(monkeypatch, tmp_path):
-    engine = RepoWhisper(str(tmp_path), cast(BaseChatModel, FakeLLM()))
+    engine = RepoWhisper(
+        str(tmp_path),
+        cast(BaseChatModel, FakeLLM()),
+        structured_output_method="function_calling",
+    )
+    navigator_options = {}
+
+    class RecordingNavigator:
+        def __init__(self, llm, user_level, structured_output_method):
+            navigator_options["method"] = structured_output_method
+
+        def validate_structured_output(self):
+            pass
+
+    monkeypatch.setattr(facade_module, "CodeNavigator", RecordingNavigator)
     engine._source_manager = cast(
         Any, SimpleNamespace(        get_path=lambda: str(tmp_path), cleanup=lambda: None)
     )
@@ -61,6 +84,7 @@ def test_generate_documentation_success(monkeypatch, tmp_path):
     result = engine.generate_documentation()
     assert result is not None
     assert json.loads(result) == report
+    assert navigator_options["method"] == "function_calling"
 
 
 def test_generate_documentation_handles_keyboard_interrupt(monkeypatch, tmp_path):
