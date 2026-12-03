@@ -170,6 +170,8 @@
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#repowhisper.agents.navigator.CodeNavigator.__init__">__init__</a>
     </li>
+    <li class="toctree-l3"><a class="reference internal" href="#repowhisper.agents.navigator.CodeNavigator.validate_structured_output">validate_structured_output</a>
+    </li>
     <li class="toctree-l3"><a class="reference internal" href="#repowhisper.agents.navigator.CodeNavigator.analyze">analyze</a>
     </li>
         </ul>
@@ -354,11 +356,11 @@
 
 
 
-        <p>The main Facade for the Excode library.
+        <p>The main Facade for the RepoWhisper library.
 This class orchestrates the entire process from fetching the repository
 to answering complex questions using AI agents.</p>
-<p>It follows the Dependency Inversion Principle by accepting any language
-model that adheres to the BaseChatModel interface.</p>
+<p>It follows the Dependency Inversion Principle by accepting LangChain chat
+models that support the configured structured-output method.</p>
 
 
 
@@ -384,14 +386,14 @@ model that adheres to the BaseChatModel interface.</p>
 
 
 <h3 id="repowhisper.RepoWhisper.__init__" class="doc doc-heading">
-            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">source_target</span><span class="p">,</span> <span class="n">llm</span><span class="p">,</span> <span class="n">user_level</span><span class="o">=</span><span class="n">UserLevel</span><span class="o">.</span><span class="n">JUNIOR</span><span class="p">,</span> <span class="n">context_budget</span><span class="o">=</span><span class="n">TokenUtilities</span><span class="o">.</span><span class="n">DEFAULT_CONTEXT_BUDGET</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">source_target</span><span class="p">,</span> <span class="n">llm</span><span class="p">,</span> <span class="n">user_level</span><span class="o">=</span><span class="n">UserLevel</span><span class="o">.</span><span class="n">JUNIOR</span><span class="p">,</span> <span class="n">context_budget</span><span class="o">=</span><span class="n">TokenUtilities</span><span class="o">.</span><span class="n">DEFAULT_CONTEXT_BUDGET</span><span class="p">,</span> <span class="n">structured_output_method</span><span class="o">=</span><span class="s1">'json_mode'</span><span class="p">)</span></code>
 
 </h3>
 
 
     <div class="doc doc-contents ">
 
-        <p>Initializes the Excode engine.</p>
+        <p>Initializes the RepoWhisper engine.</p>
 
 
 <table class="field-list">
@@ -444,6 +446,18 @@ SENIOR: very short explanation</p>
 notes, directory tree) handed to the Architect and the Storyteller.
 Lower it for small context windows or strict rate limits; the pipeline
 compresses the notes to fit.</p>
+              </div>
+            </li>
+            <li>
+              <b><code>structured_output_method</code></b>
+                  (<code><span title="repowhisper.agents.navigator.StructuredOutputMethod">StructuredOutputMethod</span></code>, default:
+                      <code>&#39;json_mode&#39;</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>Provider-native
+structured output method used by the Code Navigator. Defaults
+to "json_mode".</p>
               </div>
             </li>
         </ul>
@@ -1878,7 +1892,7 @@ code fragments read from the repository.</p>
 
 
 <h3 id="repowhisper.agents.navigator.CodeNavigator.__init__" class="doc doc-heading">
-            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">user_level</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">user_level</span><span class="p">,</span> <span class="n">structured_output_method</span><span class="o">=</span><span class="s1">'json_mode'</span><span class="p">)</span></code>
 
 </h3>
 
@@ -1914,11 +1928,39 @@ code fragments read from the repository.</p>
                 <p>User level decided by the user ('junior', 'mid', 'senior').</p>
               </div>
             </li>
+            <li>
+              <b><code>structured_output_method</code></b>
+                  (<code><span title="repowhisper.agents.navigator.StructuredOutputMethod">StructuredOutputMethod</span></code>, default:
+                      <code>&#39;json_mode&#39;</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>Provider-native structured output method.</p>
+              </div>
+            </li>
         </ul>
       </td>
     </tr>
   </tbody>
 </table>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="repowhisper.agents.navigator.CodeNavigator.validate_structured_output" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">validate_structured_output</span><span class="p">()</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Checks the configured provider/model/method with one minimal live request.</p>
+
 
     </div>
 

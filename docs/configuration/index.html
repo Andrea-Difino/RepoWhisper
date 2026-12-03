@@ -53,6 +53,10 @@
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">Configuration</a>
     <ul class="current">
     <li class="toctree-l2"><a class="reference internal" href="#llm-configuration">LLM configuration</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#compatibility-matrix">Compatibility matrix</a>
+    </li>
+        </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#optional-integrations">Optional integrations</a>
     </li>
@@ -120,8 +124,8 @@
               
                 <h1 id="configuration">Configuration</h1>
 <h2 id="llm-configuration">LLM configuration</h2>
-<p>The facade accepts any LangChain <code>BaseChatModel</code>, so provider configuration is
-kept outside RepoWhisper:</p>
+<p>The facade accepts a LangChain <code>BaseChatModel</code> that supports the configured
+structured-output method, so provider configuration is kept outside RepoWhisper:</p>
 <pre><code class="language-python">import os
 
 from dotenv import load_dotenv
@@ -138,6 +142,69 @@ llm = ChatGroq(
 <p>The example application loads environment variables with <code>python-dotenv</code>.
 Use the provider's LangChain integration and pass the resulting model to
 <code>RepoWhisper</code>.</p>
+<p>The Code Navigator requests a Pydantic-validated <code>ModuleNavigationOutput</code>.
+By default it uses the provider's <code>json_mode</code>. If the selected model does not
+support that method, choose a structured-output method supported by that
+provider/model:</p>
+<pre><code class="language-python">engine = RepoWhisper(
+    source_target=&quot;https://github.com/owner/repository&quot;,
+    llm=llm,
+    structured_output_method=&quot;function_calling&quot;,  # or &quot;json_schema&quot;
+)
+</code></pre>
+<p>Supported method names and behavior vary between LangChain integrations and
+model versions. Before cloning the repository, RepoWhisper makes one small live
+structured-output request with the configured provider, model, and method. This
+adds one short model call to each analysis and fails early if the provider
+rejects the method or does not return the validated schema. RepoWhisper does
+not fall back to free-form text or permissive JSON parsing.</p>
+<h3 id="compatibility-matrix">Compatibility matrix</h3>
+<p>The table summarizes indicative support across LangChain integrations and the
+recommended method. Availability may vary by integration version and model.</p>
+<table>
+<thead>
+<tr>
+<th>LangChain provider</th>
+<th><code>json_mode</code> (default)</th>
+<th><code>function_calling</code></th>
+<th><code>json_schema</code></th>
+<th>Recommended method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ChatOpenAI</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes (GPT-4o/o-series)</td>
+<td><code>json_schema</code> or <code>json_mode</code></td>
+</tr>
+<tr>
+<td><code>ChatGroq</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Depends on model</td>
+<td><code>json_mode</code></td>
+</tr>
+<tr>
+<td><code>ChatOllama</code></td>
+<td>Yes</td>
+<td>Only models supporting tools</td>
+<td>Yes (recent Ollama versions)</td>
+<td><code>json_mode</code></td>
+</tr>
+<tr>
+<td><code>ChatAnthropic</code></td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes (Claude 3.5+/4)</td>
+<td><code>function_calling</code></td>
+</tr>
+</tbody>
+</table>
+<p>Set the method with <code>structured_output_method</code> in the <code>RepoWhisper</code> constructor.
+The preflight checks the selected method against the configured live provider
+and model; this table does not replace that check.</p>
 <h2 id="optional-integrations">Optional integrations</h2>
 <p>Provider integrations are optional dependencies. Install only the one needed
 by the application:</p>
@@ -147,6 +214,8 @@ by the application:</p>
 <li><code>RepoWhisper[openai]</code></li>
 <li><code>RepoWhisper[anthropic]</code></li>
 </ul>
+<p>The <code>ChatGoogleGenerativeAI</code> integration shown above is not bundled as a
+RepoWhisper extra and must be installed separately.</p>
 <p>The generated frontend data is written to
 <code>repowhisper/ui_dist/data.json</code> when <code>analyze()</code> is used.</p>
 <h2 id="context-budget">Context budget</h2>
