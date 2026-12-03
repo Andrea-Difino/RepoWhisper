@@ -1,10 +1,12 @@
 import time
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
 from repowhisper.agents.architect import Architect
 from repowhisper.agents.base_agent import BaseAgent
+from repowhisper.agents.navigator import CodeNavigator, ModuleNavigationOutput
 from repowhisper.agents.reviewer import LayaReviewer
 from repowhisper.agents.storyteller import Storyteller
 from repowhisper.utils.exceptions import ProviderError
@@ -33,8 +35,10 @@ class FakePrompt:
 class FakeLLM:
     def __init__(self, response):
         self.response = response
+        self.structured_output = None
 
-    def with_structured_output(self, model):
+    def with_structured_output(self, model, **kwargs):
+        self.structured_output = (model, kwargs)
         return self
 
     def __or__(self, other):
@@ -49,6 +53,83 @@ def test_architect_reviewer_and_storyteller_analyze(monkeypatch):
     storyteller = Storyteller(object(), "junior")
     storyteller._prompt_template = FakePrompt(SimpleNamespace(content="narrative"))
     assert storyteller.analyze("query", "context") == "narrative"
+
+
+def test_code_navigator_uses_configured_structured_output_and_validates_response():
+    response = ModuleNavigationOutput(
+        one_liner="Reads a source file.",
+        explanation="Explains its behavior.",
+        line_whispers=[],
+    )
+    llm = FakeLLM(response)
+    navigator = CodeNavigator(
+        cast(Any, llm),
+        "mid",
+        structured_output_method="function_calling",
+    )
+    navigator._prompt_template = cast(Any, FakePrompt(response))
+
+    result = navigator.analyze("Explain this file.", "value = 1")
+
+    assert llm.structured_output == (
+        ModuleNavigationOutput,
+        {"method": "function_calling"},
+    )
+    assert result == response.model_dump()
+
+
+def test_code_navigator_rejects_unvalidated_structured_response():
+    navigator = CodeNavigator(cast(Any, FakeLLM({})), "mid")
+    navigator._prompt_template = cast(Any, FakePrompt({}))
+
+    with pytest.raises(ProviderError, match="did not return a validated"):
+        navigator.analyze("Explain this file.", "value = 1")
+
+
+def test_code_navigator_preflights_provider_with_one_attempt(monkeypatch):
+    response = ModuleNavigationOutput(
+        one_liner="Validates structured output.",
+        explanation="Returns a schema-validated response.",
+        line_whispers=[],
+    )
+    navigator = CodeNavigator(cast(Any, FakeLLM(response)), "mid")
+    calls = []
+    monkeypatch.setattr(
+        "repowhisper.agents.navigator.ChatPromptTemplate.from_messages",
+        lambda *_args, **_kwargs: FakePrompt(response),
+    )
+
+    def run_chain(chain, inputs, max_retries):
+        calls.append((inputs, max_retries))
+        return response
+
+    monkeypatch.setattr(navigator, "_run_chain", run_chain)
+
+    navigator.validate_structured_output()
+
+    assert calls == [({}, 1)]
+
+
+def test_code_navigator_reports_unsupported_structured_output_method():
+    class UnsupportedLLM(FakeLLM):
+        def with_structured_output(self, model, **kwargs):
+            raise NotImplementedError("method not supported")
+
+    with pytest.raises(ProviderError, match="cannot configure structured output"):
+        CodeNavigator(
+            cast(Any, UnsupportedLLM(None)),
+            "mid",
+            structured_output_method="json_mode",
+        )
+
+
+def test_code_navigator_rejects_unknown_structured_output_method():
+    with pytest.raises(ValueError, match="structured_output_method must be"):
+        CodeNavigator(
+            cast(Any, FakeLLM(None)),
+            "mid",
+            structured_output_method=cast(Any, "unsupported"),
+        )
 
 
 def test_laya_reviewer_normalizes_backbone_ids(tmp_path):

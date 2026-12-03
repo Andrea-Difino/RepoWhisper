@@ -2,8 +2,8 @@
 
 ## LLM configuration
 
-The facade accepts any LangChain `BaseChatModel`, so provider configuration is
-kept outside RepoWhisper:
+The facade accepts a LangChain `BaseChatModel` that supports the configured
+structured-output method, so provider configuration is kept outside RepoWhisper:
 
 ```python
 import os
@@ -24,6 +24,42 @@ The example application loads environment variables with `python-dotenv`.
 Use the provider's LangChain integration and pass the resulting model to
 `RepoWhisper`.
 
+The Code Navigator requests a Pydantic-validated `ModuleNavigationOutput`.
+By default it uses the provider's `json_mode`. If the selected model does not
+support that method, choose a structured-output method supported by that
+provider/model:
+
+```python
+engine = RepoWhisper(
+    source_target="https://github.com/owner/repository",
+    llm=llm,
+    structured_output_method="function_calling",  # or "json_schema"
+)
+```
+
+Supported method names and behavior vary between LangChain integrations and
+model versions. Before cloning the repository, RepoWhisper makes one small live
+structured-output request with the configured provider, model, and method. This
+adds one short model call to each analysis and fails early if the provider
+rejects the method or does not return the validated schema. RepoWhisper does
+not fall back to free-form text or permissive JSON parsing.
+
+### Compatibility matrix
+
+The table summarizes indicative support across LangChain integrations and the
+recommended method. Availability may vary by integration version and model.
+
+| LangChain provider | `json_mode` (default) | `function_calling` | `json_schema` | Recommended method |
+|---|---|---|---|---|
+| `ChatOpenAI` | Yes | Yes | Yes (GPT-4o/o-series) | `json_schema` or `json_mode` |
+| `ChatGroq` | Yes | Yes | Depends on model | `json_mode` |
+| `ChatOllama` | Yes | Only models supporting tools | Yes (recent Ollama versions) | `json_mode` |
+| `ChatAnthropic` | No | Yes | Yes (Claude 3.5+/4) | `function_calling` |
+
+Set the method with `structured_output_method` in the `RepoWhisper` constructor.
+The preflight checks the selected method against the configured live provider
+and model; this table does not replace that check.
+
 ## Optional integrations
 
 Provider integrations are optional dependencies. Install only the one needed
@@ -33,6 +69,9 @@ by the application:
 - `RepoWhisper[ollama]`
 - `RepoWhisper[openai]`
 - `RepoWhisper[anthropic]`
+
+The `ChatGoogleGenerativeAI` integration shown above is not bundled as a
+RepoWhisper extra and must be installed separately.
 
 The generated frontend data is written to
 `repowhisper/ui_dist/data.json` when `analyze()` is used.

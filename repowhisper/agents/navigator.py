@@ -1,10 +1,13 @@
-from typing import Any
+from typing import Any, Literal
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
+from ..utils.exceptions import ProviderError
 from .base_agent import BaseAgent
+
+StructuredOutputMethod = Literal["json_mode", "function_calling", "json_schema"]
 
 
 class LineWhisper(BaseModel):
@@ -25,6 +28,7 @@ class ModuleNavigationOutput(BaseModel):
         description="Engaging, flowing technical prose explaining the module's role and data flow, strictly respecting the target length for the user level."
     )
     line_whispers: list[LineWhisper] = Field(
+        default_factory=list,
         description="Targeted line-by-line micro-notes for the most critical lines, strictly respecting the target count for the user level."
     )
 
@@ -35,24 +39,67 @@ class CodeNavigator(BaseAgent):
     code fragments read from the repository.
     """
 
-    def __init__(self, llm: BaseChatModel, user_level: str):
+    def __init__(
+        self,
+        llm: BaseChatModel,
+        user_level: str,
+        structured_output_method: StructuredOutputMethod = "json_mode",
+    ):
         """
         Initializes the CodeNavigator agent.
 
         Args:
             llm: The language model to be used.
             user_level: User level decided by the user ('junior', 'mid', 'senior').
+            structured_output_method: Provider-native structured output method.
         """
         self.llm = llm
         self.user_level = user_level
+        self.structured_output_method = structured_output_method
         self.user_level_prompt = self._get_code_navigator_prompt(user_level)
         self._prompt_template = self._get_prompt()
+        if structured_output_method not in (
+            "json_mode",
+            "function_calling",
+            "json_schema",
+        ):
+            raise ValueError(
+                "structured_output_method must be 'json_mode', "
+                "'function_calling', or 'json_schema'."
+            )
+
+        try:
+            self._structured_llm = llm.with_structured_output(
+                ModuleNavigationOutput,
+                method=structured_output_method,
+            )
+        except (NotImplementedError, TypeError, ValueError) as exc:
+            raise ProviderError(
+                f"LangChain model {type(llm).__name__} cannot configure structured "
+                f"output with method {structured_output_method!r}. Choose a method "
+                "supported by this provider/model: 'json_mode', 'function_calling', "
+                "or 'json_schema'."
+            ) from exc
 
     def _get_prompt(self) -> ChatPromptTemplate:
-        prompt = ChatPromptTemplate.from_messages([
-            (
-                "system",
-                """You are the Code Navigator for RepoWhisper. Your goal is to guide a **{user_level}** developer through a specific code module so they understand how it works and how it fits into the system.
+        json_format_block = ""
+        if self.structured_output_method == "json_mode":
+            json_format_block = """
+                REQUIRED JSON OUTPUT FORMAT:
+                You must respond strictly with a valid JSON object matching this exact schema (no markdown fences, no extra keys):
+                {{
+                "one_liner": "One short factual sentence about the module's role",
+                "explanation": "Your narrative explanation here",
+                "line_whispers": [
+                    {{"line_number": 12, "note": "Your concise note here"}}
+                ]
+                }}"""
+
+        return ChatPromptTemplate.from_messages(
+            [
+                (
+                    "system",
+                    f"""You are the Code Navigator for RepoWhisper. Your goal is to guide a **{{user_level}}** developer through a specific code module so they understand how it works and how it fits into the system.
 
                 GENERAL WRITING RULES:
                 1. FLOWING PROSE OVER LISTS: Do NOT write a mechanical bullet-point list summarizing every function or import one by one. Write cohesive, engaging narrative technical prose.
@@ -62,21 +109,12 @@ class CodeNavigator(BaseAgent):
                 5. ONE-LINER: `one_liner` is a single factual sentence (max 20 words) naming what this module is responsible for. It must not start with "This module" or "This file".
 
                 USER LEVEL CALIBRATION & STRICT LENGTH BUDGET:
-                {user_level_prompt} 
-                
-                REQUIRED JSON OUTPUT FORMAT:
-                You must respond strictly with a valid JSON object matching this exact schema (no markdown fences, no extra keys):
-                {{
-                "one_liner": "One short factual sentence about the module's role",
-                "explanation": "Your narrative explanation here",
-                "line_whispers": [
-                    {{"line_number": 12, "note": "Your concise note here"}}
-                ]
-                }}""",
-            ),
-            ("user", "{query}\n\nCode:\n{context}"),
-        ])
-        return prompt
+                {{user_level_prompt}}
+                {json_format_block}""",
+                ),
+                ("user", "{query}\n\nCode:\n{context}"),
+            ]
+        )
 
     def _get_code_navigator_prompt(self, user_level: str) -> str:
         level_profiles = {
@@ -102,15 +140,39 @@ class CodeNavigator(BaseAgent):
         lines = code.splitlines()
         return "\n".join(f"{idx + 1} | {line}" for idx, line in enumerate(lines))
 
+    def validate_structured_output(self) -> None:
+        """Checks the configured provider/model/method with one minimal live request."""
+        if self.structured_output_method == "json_mode":
+            probe_text = (
+                "Return ONLY a valid JSON object with these exact keys and dummy values "
+                "(no markdown, no extra text):\n"
+                '{{"one_liner": "ok", "explanation": "ok", '
+                '"line_whispers": [{{"line_number": 1, "note": "ok"}}]}}'
+            )
+        else:
+            probe_text = (
+                "Populate all required fields of the schema with minimal dummy values."
+            )
+
+        probe = ChatPromptTemplate.from_messages([("user", probe_text)])
+        response = self._run_chain(
+            probe | self._structured_llm,
+            {},
+            max_retries=1,
+        )
+        if not isinstance(response, ModuleNavigationOutput):
+            raise ProviderError(
+                "The configured LangChain model did not return a validated "
+                "ModuleNavigationOutput during the structured-output check."
+            )
+
     def analyze(self, query: str, context: Any) -> Any:
         """
         Processes the query against the code context using the injected LLM.
         """
-        
-        chain = (
-            self._prompt_template | self.llm.with_structured_output(ModuleNavigationOutput, method="json_mode")
-        )
-        
+
+        chain = self._prompt_template | self._structured_llm
+
         numbered_code = self._format_code_with_line_numbers(context)
         response: ModuleNavigationOutput = self._run_chain(
             chain,
@@ -119,7 +181,13 @@ class CodeNavigator(BaseAgent):
                 "query": query,
                 "user_level": self.user_level.upper(),
                 "user_level_prompt": self.user_level_prompt,
-            }
+            },
         )
+
+        if not isinstance(response, ModuleNavigationOutput):
+            raise ProviderError(
+                "The configured LangChain model did not return a validated "
+                "ModuleNavigationOutput instance."
+            )
 
         return response.model_dump()

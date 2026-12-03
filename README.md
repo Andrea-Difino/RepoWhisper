@@ -65,6 +65,25 @@ Commercial AI coding tools lock you into pricey subscriptions or markups. **Repo
 * ⚡ **Free-tier APIs (Groq)** — Blazing-fast inference at zero or near-zero cost.
 * 🚀 **Frontier APIs (OpenAI, Anthropic)** — Maximum reasoning power whenever you need it.
 
+### LangChain structured-output compatibility
+
+The Code Navigator uses provider-native structured output and validates every
+response against a Pydantic schema. `json_mode` is the default; choose another
+method with `structured_output_method` when the selected provider/model requires
+it.
+
+| Provider LangChain | `json_mode` (default) | `function_calling` | `json_schema` | Recommended method |
+|---|---|---|---|---|
+| `ChatOpenAI` | Yes | Yes | Yes (GPT-4o/o-series) | `json_schema` or `json_mode` |
+| `ChatGroq` | Yes | Yes | Depends on model | `json_mode` |
+| `ChatOllama` | Yes | Only models supporting tools | Yes (recent Ollama versions) | `json_mode` |
+| `ChatAnthropic` | No | Yes | Yes (Claude 3.5+/4) | `function_calling` |
+
+This matrix is indicative: support can depend on the LangChain integration
+version and the specific model. RepoWhisper checks the selected method against
+the live provider before cloning the repository and stops if the provider does
+not return the expected Pydantic output. 
+
 ### Estimated cost comparison (~150,000 tokens per repo)
 
 Based on typical frontier API pricing (~\$4–\$5 / 1M input tokens and \$20–\$30 / 1M output tokens, assuming an 80/20 input-to-output split), a single 150k-token repository analysis costs roughly **\$1.10–\$1.50**—which quickly adds up to **\$110–\$150** across 100 analyses.
