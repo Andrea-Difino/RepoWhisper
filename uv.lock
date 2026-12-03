@@ -1435,7 +1435,7 @@ wheels = [
 
 [[package]]
 name = "repowhisper"
-version = "0.5.0b4"
+version = "0.6.0b0"
 source = { editable = "." }
 dependencies = [
     { name = "chardet" },
@@ -1896,7 +1896,7 @@ wheels = [
 
 [[package]]
 name = "vegaml"
-version = "0.17.1"
+version = "0.20.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -1907,9 +1907,9 @@ dependencies = [
     { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
     { name = "transformers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fe/2a/0463d7b6f007bae4a10ec20c57e0a839664b866a43f48990514fb596ca97/vegaml-0.17.1.tar.gz", hash = "sha256:08e821e882e5b22f6179aaec33916681f7a00d5b460b3383926abaea6ce18f75", size = 256880, upload-time = "2026-11-19T13:15:47.962Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/18/e3/d4f7ee6d571f05975a2b7c58072e4c8271edc3b9ad2d520dfbd9dfa24662/vegaml-0.20.8.tar.gz", hash = "sha256:896989685d295548c0b93242311ecf66a689ed0ea94529495f37cfd5789a6ba8", size = 243009, upload-time = "2026-12-02T19:49:32.759Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ac/5f/9ec178b9b9e172c84c091ad8ff377426db8d275942a0926d78b681dcc14c/vegaml-0.17.1-py3-none-any.whl", hash = "sha256:05166d9ba6b23497612201d9ee651686a3953318c053e5f4b52099e1a430b5f4", size = 168179, upload-time = "2026-11-19T13:15:46.696Z" },
+    { url = "https://files.pythonhosted.org/packages/23/75/3098877115caebe0ac8ab3bc765c8161b85f0f2a3a4e7813361d0d92b995/vegaml-0.20.8-py3-none-any.whl", hash = "sha256:05a7a04886a4aaf98955091fe0e005cfa506ba74f37596a5704045f2f2ab3c30", size = 153992, upload-time = "2026-12-02T19:49:31.447Z" },
 ]
 
 [[package]]
