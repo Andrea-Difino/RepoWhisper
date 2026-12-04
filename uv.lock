@@ -1435,7 +1435,7 @@ wheels = [
 
 [[package]]
 name = "repowhisper"
-version = "0.6.0b0"
+version = "0.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "chardet" },
